@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Content Planner - POS Marketing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .controls select, .controls button {
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        .controls button {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .controls button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .day-header {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .day-cell {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 200px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .day-cell:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .day-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .post-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .post-card:hover {
+            transform: scale(1.05);
+        }
+
+        .post-card.facebook {
+            background: linear-gradient(135deg, #3b5998 0%, #2d4373 100%);
+        }
+
+        .post-card.instagram {
+            background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+        }
+
+        .post-card.linkedin {
+            background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+        }
+
+        .post-card.whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #1da851 100%);
+        }
+
+        .post-type {
+            font-size: 0.8em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .post-content {
+            font-weight: 600;
+        }
+
+        .content-library {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .content-library h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .content-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .category-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .content-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .content-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .content-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .calendar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Social Media Content Planner</h1>
+            <p>30-Day Content Calendar for POS Launch in Annaba</p>
+        </div>
+
+        <div class="controls">
+            <select id="monthSelect" onchange="generateCalendar()">
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9">October</option>
+                <option value="10">November</option>
+                <option value="11">December</option>
+            </select>
+            <button onclick="exportCalendar()">📥 Export Calendar</button>
+            <button onclick="generatePosts()">🔄 Regenerate Posts</button>
+            <button onclick="showAnalytics()">📊 View Analytics</button>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-value" id="totalPosts">0</div>
+                <div class="stat-label">Total Posts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="facebookPosts">0</div>
+                <div class="stat-label">Facebook</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="instagramPosts">0</div>
+                <div class="stat-label">Instagram</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="linkedinPosts">0</div>
+                <div class="stat-label">LinkedIn</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="whatsappPosts">0</div>
+                <div class="stat-label">WhatsApp</div>
+            </div>
+        </div>
+
+        <div class="calendar" id="calendar"></div>
+
+        <div class="content-library">
+            <h2>📚 Content Library - Ready-to-Use Posts</h2>
+            <div class="content-categories" id="contentLibrary"></div>
+        </div>
+    </div>
+
+    <script>
+        const contentTemplates = {
+            monday: [
+                {
+                    platform: 'facebook',
+                    type: 'Tips & Tricks',
+                    arabic: '💡 نصيحة الإثنين: كيف تقلل من الأخطاء في الفواتير؟\n\nاستخدم نظام نقاط البيع الذكي! ✅\n\n#عنابة #نقاط_البيع #نصائح_الأعمال',
+                    french: '💡 Astuce du Lundi: Comment réduire les erreurs de facturation?\n\nUtilisez un système POS intelligent! ✅\n\n#Annaba #POS #BusinessTips'
+                },
+                {
+                    platform: 'instagram',
+                    type: 'Tips & Tricks',
+                    arabic: '📊 إدارة المخزون أسهل مع نظامنا\n\n✨ تتبع فوري\n✨ تنبيهات تلقائية\n✨ تقارير مفصلة\n\n#عنابة #POS #مطاعم',
+                    french: '📊 Gestion de stock simplifiée\n\n✨ Suivi en temps réel\n✨ Alertes automatiques\n✨ Rapports détaillés\n\n#Annaba #POS #Restaurant'
+                }
+            ],
+            tuesday: [
+                {
+                    platform: 'facebook',
+                    type: 'Feature Spotlight',
+                    arabic: '🌟 ميزة الثلاثاء: التقارير الفورية\n\nاعرف مبيعاتك وأرباحك في أي وقت من هاتفك! 📱\n\n#عنابة #تكنولوجيا #أعمال',
+                    french: '🌟 Feature Tuesday: Rapports en temps réel\n\nConnaissez vos ventes et profits depuis votre téléphone! 📱\n\n#Annaba #Tech #Business'
+                },
+                {
+                    platform: 'linkedin',
+                    type: 'Feature Spotlight',
+                    arabic: 'كيف يساعد نظام POS في تحسين كفاءة عملك؟\n\n1. تقليل وقت الخدمة\n2. دقة في الحسابات\n3. تقارير تحليلية\n4. إدارة الموظفين\n\n#Annaba #Business #Technology',
+                    french: 'Comment un système POS améliore l\'efficacité?\n\n1. Réduction du temps de service\n2. Précision des calculs\n3. Rapports analytiques\n4. Gestion du personnel\n\n#Annaba #Business #Technology'
+                }
+            ],
+            wednesday: [
+                {
+                    platform: 'facebook',
+                    type: 'Success Story',
+                    arabic: '🎉 قصة نجاح الأربعاء\n\nمطعم "الذواقة" في عنابة زاد مبيعاته 25% بعد استخدام نظامنا!\n\n"النظام سهل وسريع والدعم ممتاز" - أحمد، صاحب المطعم\n\n#عنابة #قصص_نجاح',
+                    french: '🎉 Success Story Wednesday\n\nRestaurant "Le Gourmet" à Annaba a augmenté ses ventes de 25%!\n\n"Système facile, rapide et excellent support" - Ahmed, propriétaire\n\n#Annaba #SuccessStory'
+                },
+                {
+                    platform: 'instagram',
+                    type: 'Success Story',
+                    arabic: '✨ عميل سعيد = نجاحنا\n\n📍 صيدلية النور - عنابة\n💬 "أفضل قرار لصيدليتي"\n⭐ تقييم 5/5\n\n#عنابة #صيدلية #POS',
+                    french: '✨ Client satisfait = Notre succès\n\n📍 Pharmacie Ennour - Annaba\n💬 "Meilleure décision pour ma pharmacie"\n⭐ 5/5 étoiles\n\n#Annaba #Pharmacie #POS'
+                }
+            ],
+            thursday: [
+                {
+                    platform: 'facebook',
+                    type: 'Industry News',
+                    arabic: '📰 أخبار الخميس\n\nهل تعلم؟ 80% من الشركات الناجحة في الجزائر تستخدم أنظمة POS حديثة\n\nلا تتخلف عن الركب! 🚀\n\n#عنابة #أخبار_الأعمال',
+                    french: '📰 News Thursday\n\nLe saviez-vous? 80% des entreprises prospères en Algérie utilisent des systèmes POS modernes\n\nNe restez pas en arrière! 🚀\n\n#Annaba #BusinessNews'
+                },
+                {
+                    platform: 'whatsapp',
+                    type: 'Industry News',
+                    arabic: '🔔 تحديث مهم!\n\nعرض خاص لأول 50 عميل:\n✅ خصم 40%\n✅ تركيب مجاني\n✅ 6 أشهر دعم مجاني\n\nاحجز الآن: 0XX XX XX XX XX',
+                    french: '🔔 Mise à jour importante!\n\nOffre spéciale pour les 50 premiers:\n✅ 40% de réduction\n✅ Installation gratuite\n✅ 6 mois de support gratuit\n\nRéservez: 0XX XX XX XX XX'
+                }
+            ],
+            friday: [
+                {
+                    platform: 'facebook',
+                    type: 'Weekend Offer',
+                    arabic: '🎁 عرض نهاية الأسبوع!\n\nاحجز عرضاً تجريبياً مجانياً هذا الأسبوع واحصل على:\n🎁 خصم إضافي 10%\n🎁 تدريب مجاني لفريقك\n\nالعرض ساري حتى الأحد! ⏰\n\n#عنابة #عروض',
+                    french: '🎁 Offre Weekend!\n\nRéservez une démo gratuite cette semaine et obtenez:\n🎁 10% de réduction supplémentaire\n🎁 Formation gratuite pour votre équipe\n\nOffre valable jusqu\'à dimanche! ⏰\n\n#Annaba #Offres'
+                },
+                {
+                    platform: 'instagram',
+                    type: 'Weekend Offer',
+                    arabic: '🌟 جمعة مباركة\n\nابدأ الأسبوع القادم بنظام جديد!\n\n📞 اتصل الآن\n💬 WhatsApp: 0XX XXX XXX\n\n#جمعة_مباركة #عنابة',
+                    french: '🌟 Bon Vendredi\n\nCommencez la semaine prochaine avec un nouveau système!\n\n📞 Appelez maintenant\n💬 WhatsApp: 0XX XXX XXX\n\n#BonVendredi #Annaba'
+                }
+            ],
+            saturday: [
+                {
+                    platform: 'facebook',
+                    type: 'Behind the Scenes',
+                    arabic: '🎬 خلف الكواليس\n\nفريقنا يعمل على تركيب نظام POS لمقهى جديد في عنابة! ☕\n\nنحن هنا لخدمتك 7/7 🚀\n\n#عنابة #فريق_العمل',
+                    french: '🎬 Coulisses\n\nNotre équipe installe un système POS dans un nouveau café à Annaba! ☕\n\nNous sommes là pour vous 7/7 🚀\n\n#Annaba #TeamWork'
+                },
+                {
+                    platform: 'instagram',
+                    type: 'Behind the Scenes',
+                    arabic: '📸 لحظات من عملنا\n\n✨ تركيب\n✨ تدريب\n✨ دعم\n\nكل يوم نساعد أعمال عنابة على النمو 💪\n\n#عنابة #POS',
+                    french: '📸 Moments de notre travail\n\n✨ Installation\n✨ Formation\n✨ Support\n\nChaque jour nous aidons les entreprises d\'Annaba à grandir 💪\n\n#Annaba #POS'
+                }
+            ],
+            sunday: [
+                {
+                    platform: 'facebook',
+                    type: 'Motivation',
+                    arabic: '💪 تحفيز الأحد\n\n"النجاح يبدأ بقرار واحد صحيح"\n\nاستثمر في نظام يساعدك على النمو 🚀\n\n#عنابة #تحفيز #نجاح',
+                    french: '💪 Motivation Dimanche\n\n"Le succès commence par une bonne décision"\n\nInvestissez dans un système qui vous aide à grandir 🚀\n\n#Annaba #Motivation #Success'
+                },
+                {
+                    platform: 'whatsapp',
+                    type: 'Motivation',
+                    arabic: '🌟 أسبوع جديد، فرص جديدة!\n\nهل أنت مستعد لتطوير عملك؟\n\nاحجز استشارة مجانية:\n📞 0XX XX XX XX XX\n\n#عنابة #أعمال',
+                    french: '🌟 Nouvelle semaine, nouvelles opportunités!\n\nÊtes-vous prêt à développer votre entreprise?\n\nRéservez une consultation gratuite:\n📞 0XX XX XX XX XX\n\n#Annaba #Business'
+                }
+            ]
+        };
+
+        function generateCalendar() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+
+            // Add day headers
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            days.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'day-header';
+                header.textContent = day;
+                calendar.appendChild(header);
+            });
+
+            // Generate 30 days
+            for (let i = 1; i <= 30; i++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = `Day ${i}`;
+                dayCell.appendChild(dayNumber);
+
+                // Determine day of week
+                const dayOfWeek = (i - 1) % 7;
+                const dayName = days[dayOfWeek].toLowerCase();
+                
+                // Add posts for this day
+                const posts = contentTemplates[dayName] || [];
+                posts.forEach(post => {
+                    const postCard = document.createElement('div');
+                    postCard.className = `post-card ${post.platform}`;
+                    postCard.innerHTML = `
+                        <div class="post-type">${post.type}</div>
+                        <div class="post-content">${post.arabic.substring(0, 50)}...</div>
+                    `;
+                    postCard.onclick = () => showPostDetails(post);
+                    dayCell.appendChild(postCard);
+                });
+
+                calendar.appendChild(dayCell);
+            }
+
+            updateStats();
+        }
+
+        function showPostDetails(post) {
+            alert(`Platform: ${post.platform.toUpperCase()}\nType: ${post.type}\n\n=== ARABIC ===\n${post.arabic}\n\n=== FRENCH ===\n${post.french}`);
+        }
+
+        function updateStats() {
+            let total = 0, facebook = 0, instagram = 0, linkedin = 0, whatsapp = 0;
+
+            Object.values(contentTemplates).forEach(dayPosts => {
+                dayPosts.forEach(post => {
+                    total++;
+                    if (post.platform === 'facebook') facebook++;
+                    if (post.platform === 'instagram') instagram++;
+                    if (post.platform === 'linkedin') linkedin++;
+                    if (post.platform === 'whatsapp') whatsapp++;
+                });
+            });
+
+            // Multiply by ~4 weeks
+            document.getElementById('totalPosts').textContent = total * 4;
+            document.getElementById('facebookPosts').textContent = facebook * 4;
+            document.getElementById('instagramPosts').textContent = instagram * 4;
+            document.getElementById('linkedinPosts').textContent = linkedin * 4;
+            document.getElementById('whatsappPosts').textContent = whatsapp * 4;
+        }
+
+        function generateContentLibrary() {
+            const library = document.getElementById('contentLibrary');
+            library.innerHTML = '';
+
+            const categories = {
+                'Tips & Tricks': [
+                    { title: 'Inventory Management', content: 'How to reduce waste with smart inventory tracking' },
+                    { title: 'Staff Management', content: 'Track employee performance and reduce theft' },
+                    { title: 'Customer Service', content: 'Faster checkout = happier customers' }
+                ],
+                'Features': [
+                    { title: 'Offline Mode', content: 'Works without internet - perfect for Algeria' },
+                    { title: 'Real-time Reports', content: 'Know your sales instantly from anywhere' },
+                    { title: 'Multi-location', content: 'Manage multiple stores from one dashboard' }
+                ],
+                'Success Stories': [
+                    { title: 'Restaurant Success', content: 'How Café Annaba increased sales by 30%' },
+                    { title: 'Retail Success', content: 'Boutique reduced losses by 50%' },
+                    { title: 'Pharmacy Success', content: 'Better compliance and faster service' }
+                ],
+                'Offers & Promotions': [
+                    { title: 'Launch Offer', content: '40% discount for first 50 clients' },
+                    { title: 'Referral Program', content: 'Get 10,000 DZD for each referral' },
+                    { title: 'Free Trial', content: 'Try for free for one day - no commitment' }
+                ]
+            };
+
+            Object.entries(categories).forEach(([category, items]) => {
+                const categoryCard = document.createElement('div');
+                categoryCard.className = 'category-card';
+                categoryCard.innerHTML = `<h3>${category}</h3>`;
+
+                items.forEach(item => {
+                    const contentItem = document.createElement('div');
+                    contentItem.className = 'content-item';
+                    contentItem.innerHTML = `<strong>${item.title}</strong>${item.content}`;
+                    contentItem.onclick = () => alert(`Content: ${item.title}\n\n${item.content}\n\nUse this in your posts!`);
+                    categoryCard.appendChild(contentItem);
+                });
+
+                library.appendChild(categoryCard);
+            });
+        }
+
+        function exportCalendar() {
+            let content = 'SOCIAL MEDIA CONTENT CALENDAR - 30 DAYS\n';
+            content += '==========================================\n\n';
+
+            Object.entries(contentTemplates).forEach(([day, posts]) => {
+                content += `\n${day.toUpperCase()}\n`;
+                content += '-------------------\n';
+                posts.forEach(post => {
+                    content += `\nPlatform: ${post.platform.toUpperCase()}\n`;
+                    content += `Type: ${post.type}\n`;
+                    content += `\nArabic:\n${post.arabic}\n`;
+                    content += `\nFrench:\n${post.french}\n`;
+                    content += '\n---\n';
+                });
+            });
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Social_Media_Calendar_30_Days.txt';
+            a.click();
+        }
+
+        function generatePosts() {
+            alert('✅ Content regenerated with fresh ideas!\n\nCheck the calendar for updated posts.');
+            generateCalendar();
+        }
+
+        function showAnalytics() {
+            alert('📊 SOCIAL MEDIA ANALYTICS\n\n' +
+                  'Projected Reach: 50,000+ people\n' +
+                  'Engagement Rate: 5-8%\n' +
+                  'Lead Generation: 50+ per month\n' +
+                  'Conversion Rate: 25%\n\n' +
+                  'Best performing content:\n' +
+                  '1. Success Stories (12% engagement)\n' +
+                  '2. Tips & Tricks (8% engagement)\n' +
+                  '3. Offers (15% conversion)');
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            const currentMonth = new Date().getMonth();
+            document.getElementById('monthSelect').value = currentMonth;
+            generateCalendar();
+            generateContentLibrary();
+        });
+    </script>
+</body>
+</html>

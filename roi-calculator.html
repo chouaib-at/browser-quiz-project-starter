@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS ROI Calculator - Show Prospects Their Savings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-section, .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .input-section h2, .results-section h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-card.savings {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .result-card.roi {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .result-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .result-label {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .breakdown {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .cta-section {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 50px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 10px;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .benefit-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .benefit-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .benefit-card h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 POS System ROI Calculator</h1>
+            <p>حاسبة العائد على الاستثمار | Calculateur de ROI</p>
+            <p style="margin-top: 10px; color: #999;">Discover how much money you'll save with our POS system</p>
+        </div>
+
+        <div class="calculator-grid">
+            <!-- Input Section -->
+            <div class="input-section">
+                <h2>📊 Your Business Information</h2>
+                
+                <div class="input-group">
+                    <label>Business Type | نوع العمل</label>
+                    <select id="businessType" onchange="calculateROI()">
+                        <option value="restaurant">Restaurant / مطعم</option>
+                        <option value="cafe">Cafe / مقهى</option>
+                        <option value="retail">Retail Shop / متجر</option>
+                        <option value="pharmacy">Pharmacy / صيدلية</option>
+                        <option value="supermarket">Supermarket / سوبرماركت</option>
+                        <option value="other">Other / أخرى</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Daily Transactions | المعاملات اليومية</label>
+                    <input type="number" id="dailyTransactions" value="50" min="1" onchange="calculateROI()">
+                </div>
+
+                <div class="input-group">
+                    <label>Average Transaction Value (DZD) | متوسط قيمة المعاملة</label>
+                    <input type="number" id="avgTransaction" value="1500" min="1" onchange="calculateROI()">
+                </div>
+
+                <div class="input-group">
+                    <label>Number of Employees | عدد الموظفين</label>
+                    <input type="number" id="employees" value="3" min="1" onchange="calculateROI()">
+                </div>
+
+                <div class="input-group">
+                    <label>Current Monthly Losses (Theft, Errors) DZD | الخسائر الشهرية الحالية</label>
+                    <input type="number" id="monthlyLosses" value="50000" min="0" onchange="calculateROI()">
+                </div>
+
+                <div class="input-group">
+                    <label>Hours Spent on Manual Tasks (per week) | ساعات العمل اليدوي أسبوعياً</label>
+                    <input type="number" id="manualHours" value="15" min="0" onchange="calculateROI()">
+                </div>
+
+                <div class="input-group">
+                    <label>POS Package | الباقة</label>
+                    <select id="posPackage" onchange="calculateROI()">
+                        <option value="49900">Starter - 49,900 DZD</option>
+                        <option value="89900" selected>Professional - 89,900 DZD</option>
+                        <option value="149900">Enterprise - 149,900 DZD</option>
+                        <option value="4900">Monthly Subscription - 4,900 DZD/month</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2>💎 Your Savings & ROI</h2>
+
+                <div class="result-card savings">
+                    <div class="result-label">Monthly Savings | التوفير الشهري</div>
+                    <div class="result-value" id="monthlySavings">0 DZD</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-label">Annual Savings | التوفير السنوي</div>
+                    <div class="result-value" id="annualSavings">0 DZD</div>
+                </div>
+
+                <div class="result-card roi">
+                    <div class="result-label">ROI Period | فترة استرداد الاستثمار</div>
+                    <div class="result-value" id="roiPeriod">0 months</div>
+                </div>
+
+                <div class="breakdown">
+                    <h3 style="margin-bottom: 15px; color: #1e3c72;">💡 Savings Breakdown</h3>
+                    <div class="breakdown-item">
+                        <span>Reduced Theft & Errors</span>
+                        <span id="theftSavings">0 DZD</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Time Saved (Labor Cost)</span>
+                        <span id="timeSavings">0 DZD</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Better Inventory Management</span>
+                        <span id="inventorySavings">0 DZD</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Increased Sales (Better Service)</span>
+                        <span id="salesIncrease">0 DZD</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span><strong>Total Monthly Savings</strong></span>
+                        <span id="totalSavings"><strong>0 DZD</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="cta-section">
+            <h2 style="color: #1e3c72; margin-bottom: 20px;">🚀 Additional Benefits Beyond Savings</h2>
+            
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">📊</div>
+                    <h3>Real-Time Reports</h3>
+                    <p>تقارير فورية عن مبيعاتك ومخزونك</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔒</div>
+                    <h3>Secure & Compliant</h3>
+                    <p>متوافق مع القوانين الجزائرية</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">📱</div>
+                    <h3>Works Offline</h3>
+                    <p>يعمل بدون إنترنت</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🎓</div>
+                    <h3>Free Training</h3>
+                    <p>تدريب مجاني لفريقك</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🛠️</div>
+                    <h3>Local Support</h3>
+                    <p>دعم محلي في عنابة</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">⚡</div>
+                    <h3>Easy to Use</h3>
+                    <p>سهل الاستخدام للجميع</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <button class="cta-button" onclick="bookDemo()">📞 Book Free Demo | احجز عرضاً مجانياً</button>
+                <button class="cta-button" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);" 
+                        onclick="downloadReport()">📄 Download Report | تحميل التقرير</button>
+            </div>
+
+            <p style="margin-top: 30px; color: #666; font-size: 1.1em;">
+                🎁 <strong>Launch Offer:</strong> First 50 clients get 40% discount + 6 months free support!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function calculateROI() {
+            // Get input values
+            const dailyTransactions = parseInt(document.getElementById('dailyTransactions').value) || 0;
+            const avgTransaction = parseInt(document.getElementById('avgTransaction').value) || 0;
+            const employees = parseInt(document.getElementById('employees').value) || 0;
+            const monthlyLosses = parseInt(document.getElementById('monthlyLosses').value) || 0;
+            const manualHours = parseInt(document.getElementById('manualHours').value) || 0;
+            const posPackage = parseInt(document.getElementById('posPackage').value) || 0;
+
+            // Calculate monthly revenue
+            const monthlyRevenue = dailyTransactions * avgTransaction * 26; // 26 working days
+
+            // Calculate savings components
+            // 1. Reduced theft and errors (70% reduction)
+            const theftSavings = monthlyLosses * 0.7;
+
+            // 2. Time saved (assume 3000 DZD per hour labor cost)
+            const timeSavings = manualHours * 4 * 3000; // 4 weeks
+
+            // 3. Better inventory management (reduce waste by 5% of revenue)
+            const inventorySavings = monthlyRevenue * 0.02;
+
+            // 4. Increased sales through better service (3% increase)
+            const salesIncrease = monthlyRevenue * 0.03;
+
+            // Total monthly savings
+            const totalMonthlySavings = theftSavings + timeSavings + inventorySavings + salesIncrease;
+            const annualSavings = totalMonthlySavings * 12;
+
+            // Calculate ROI period
+            let roiMonths;
+            if (posPackage === 4900) {
+                // Monthly subscription
+                roiMonths = 0; // Immediate ROI
+            } else {
+                roiMonths = Math.ceil(posPackage / totalMonthlySavings);
+            }
+
+            // Update UI
+            document.getElementById('monthlySavings').textContent = formatCurrency(totalMonthlySavings);
+            document.getElementById('annualSavings').textContent = formatCurrency(annualSavings);
+            document.getElementById('roiPeriod').textContent = posPackage === 4900 ? 
+                'Immediate' : `${roiMonths} months`;
+
+            document.getElementById('theftSavings').textContent = formatCurrency(theftSavings);
+            document.getElementById('timeSavings').textContent = formatCurrency(timeSavings);
+            document.getElementById('inventorySavings').textContent = formatCurrency(inventorySavings);
+            document.getElementById('salesIncrease').textContent = formatCurrency(salesIncrease);
+            document.getElementById('totalSavings').textContent = formatCurrency(totalMonthlySavings);
+        }
+
+        function formatCurrency(amount) {
+            return Math.round(amount).toLocaleString() + ' DZD';
+        }
+
+        function bookDemo() {
+            alert('📞 Contact us:\n\nWhatsApp: +213 XXX XXX XXX\nEmail: contact@yourpos.dz\nPhone: 0XX XX XX XX XX\n\nOr visit our showroom in Annaba!');
+        }
+
+        function downloadReport() {
+            // Get all values
+            const dailyTransactions = document.getElementById('dailyTransactions').value;
+            const avgTransaction = document.getElementById('avgTransaction').value;
+            const monthlySavings = document.getElementById('monthlySavings').textContent;
+            const annualSavings = document.getElementById('annualSavings').textContent;
+            const roiPeriod = document.getElementById('roiPeriod').textContent;
+
+            // Create report content
+            const report = `
+POS SYSTEM ROI REPORT
+=====================
+
+Business Information:
+- Daily Transactions: ${dailyTransactions}
+- Average Transaction: ${avgTransaction} DZD
+
+Your Savings:
+- Monthly Savings: ${monthlySavings}
+- Annual Savings: ${annualSavings}
+- ROI Period: ${roiPeriod}
+
+Next Steps:
+1. Book a free demo
+2. See the system in action
+3. Start saving money immediately!
+
+Contact: +213 XXX XXX XXX
+Email: contact@yourpos.dz
+            `;
+
+            // Create and download file
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'POS_ROI_Report.txt';
+            a.click();
+        }
+
+        // Calculate on page load
+        window.addEventListener('load', calculateROI);
+    </script>
+</body>
+</html>
